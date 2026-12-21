@@ -44,8 +44,8 @@ git remote add origin <github-repository-url>
 git status
 ```
 
-No remote URL, Git identity, or GitHub credentials are stored in this repository. Choose a project license before publishing code for reuse; see `LICENSE`.
+The repository is connected to its GitHub remote. No GitHub credentials are stored in this repository. Project-owned code and documentation are licensed under MIT as stated in `LICENSE`; dataset, third-party, and model licenses remain separate.
 
 ## Phase 1 validation
 
-Confirm the expected files are present with `Get-ChildItem -Recurse`, inspect configuration placeholders, and run `git status --short`. When implementation begins, add and run focused tests for the relevant data-processing functions. Phase 1 validation is documented in `docs/progress_log.md`.
+Phase 1 repository checks are recorded in `docs/progress_log.md`. The local Python environment still needs to be installed and checked before executable project work begins. When implementation begins, add and run focused tests for the relevant data-processing functions.
