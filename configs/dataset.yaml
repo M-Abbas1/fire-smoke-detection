@@ -4,7 +4,7 @@
 dataset_id: D-Fire
 dataset_provider: Kaggle
 kaggle_dataset: sayedgamal99/smoke-fire-detection-yolo
-dataset_version: "<record-attached-kaggle-version>"
+dataset_version: 1
 source_repository: "https://github.com/gaia-solutions-on-demand/DFireDataset"
 
 # Kaggle mounts inputs read-only. This is a config value, not a source-code path.
@@ -12,6 +12,7 @@ dataset_root: /kaggle/input/datasets/sayedgamal99/smoke-fire-detection-yolo
 dataset_yaml: data.yaml
 declared_yaml_path: "/kaggle/working/D Fire Dataset"
 effective_yaml_output: /kaggle/working/fire-smoke-dataset.yaml
+validation_report_output: /kaggle/working/dfire-validation-v1.json
 splits:
   train: data/train/images
   validation: data/val/images

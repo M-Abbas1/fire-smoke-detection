@@ -6,7 +6,10 @@ No experiments have been run. This protocol covers the configured read-only Kagg
 
 - Record the attached Kaggle dataset version. Split directories exist, and non-empty label samples from train/val/test contain only declared IDs 0 and 1; visual class-to-ID verification remains a limitation unless sample images are reviewed.
 - Generate a runtime data YAML with the mounted Kaggle root; do not modify the read-only source `data.yaml`.
-- Use Ultralytics 8.4.216 for YOLO and RT-DETR. Record any Kaggle package-version difference before training.
+- Confirm Ultralytics accepts the generated YAML. This check passed in the user's Kaggle session; it validates configuration and path resolution, not every annotation row.
+- Run `python -m fire_smoke_detection.data.validate_dataset --config configs/dataset.yaml` in Kaggle. It validates image/label pairing, empty negative labels, class IDs, normalized box coordinates, bounds, and declared split image counts; preserve the JSON report under `/kaggle/working/`.
+- YOLO detection and Ultralytics RT-DETR use the same YOLO-format labels and split YAML for this benchmark; do not create a separate box conversion unless a loader check proves it is needed. Confirm both model loaders accept the same runtime YAML before training.
+- Use Ultralytics 8.4.251 for YOLO and RT-DETR, matching the reported Kaggle runtime. The 46 configured checkpoint names match the local 8.4.251 asset registry, and the YOLOv6 config exists; confirm Kaggle can retrieve the assets before training. Record Kaggle GPU/runtime details for each experiment.
 - Treat YOLOv6 separately in interpretation because the installed package has no packaged pretrained checkpoint and this run starts from scratch.
 - Freeze the model roster, data adapters, image size, seed policy, training budget, validation/checkpoint rule, and evaluation thresholds.
 - Record Python, PyTorch, Ultralytics/DETR implementation, CUDA, driver, GPU, and dependency versions.

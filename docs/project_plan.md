@@ -66,7 +66,7 @@ Benchmark object-detection variants, not segmentation, pose, classification, or 
 
 For each YOLO family, include every documented detection size that supports training and validation in the pinned environment. Exclude a model-size combination when the selected implementation cannot train/evaluate it reproducibly; record the reason. YOLOv7 is excluded from this Ultralytics training matrix if it remains inference-only in the chosen release. Check current official support and available weights before freezing the roster in `configs/models.yaml`.
 
-The installed package audit found Ultralytics 8.4.216 checkpoints for YOLOv3, v5, v8, v9, v10, YOLO11, YOLO12, and YOLO26, plus trainable YOLOv6 configuration and RT-DETR-L/X. YOLOv6 has no packaged pretrained checkpoint in this version and is a separate scratch-initialized run. Exact checkpoint variants are recorded in `configs/models.yaml`. Official capabilities are documented in the [Ultralytics model catalog](https://docs.ultralytics.com/models).
+The configured roster covers YOLOv3, v5, v6, v8, v9, v10, YOLO11, YOLO12, YOLO26, and RT-DETR-L/X. All 46 checkpoint names match the Ultralytics 8.4.251 asset registry in the local `fire_detection` environment, and the YOLOv6 config exists. The same version is reported by Kaggle. YOLOv6 has no packaged pretrained checkpoint and is a separate scratch-initialized run. YOLO27 is excluded because Ultralytics documents its weights and package support as unavailable. See the [Ultralytics model catalog](https://docs.ultralytics.com/models).
 
 ### 5.2 Controlled training
 
@@ -150,4 +150,4 @@ Remove the old dataset specification and annotation-guideline documents because 
 
 ## 10. Current status and immediate next work
 
-Phase 1 is complete. The Kaggle dataset slug, mounted path, declared split paths, and model matrix are recorded in configuration. The user confirmed all image/label split directories exist and sampled declared class IDs across train/val/test. Phase 2 remains open until the attached Kaggle version and applicable source terms are recorded. No local dataset download has occurred and no model has been trained in the current workspace.
+Phases 1 and 2 are complete. The Kaggle dataset slug, user-confirmed version 1, mounted path, declared split paths, and model matrix are recorded in configuration. The user confirmed all image/label split directories exist, sampled declared class IDs across train/val/test, and verified that Ultralytics accepts the generated runtime YAML. Kaggle reports Ultralytics 8.4.251 and a Tesla T4; all 46 configured checkpoint names match the local 8.4.251 asset registry and the YOLOv6 config exists. The source-rights caveat is documented; verify Kaggle's official terms before redistributing images or derived data. Phase 3 is active. No local dataset download or training has occurred.

@@ -4,7 +4,7 @@ Research project benchmarking trainable YOLO object-detection checkpoint variant
 
 ## Project status
 
-Phase 1 is complete. Phase 2 (D-Fire Kaggle input and model-roster review) is in progress. The dataset is intended as a read-only Kaggle input; no local copy or training run has been made. Dataset facts and license conditions are recorded with their source and verification status.
+Phases 1 and 2 are complete. Phase 3 (benchmark data compatibility) is in progress. D-Fire Kaggle version 1 is the read-only input; no local dataset copy or training run has been made. Dataset facts and license conditions are recorded with their source and verification status.
 
 ## Repository contents
 
@@ -38,6 +38,17 @@ The dependencies are starter declarations and should be pinned and validated whe
 
 Review the YAML files in `configs/` before using future scripts. Replace local path placeholders with paths appropriate to the current machine or Kaggle session. Keep Kaggle mount paths in configuration rather than source code. Training and evaluation templates are not yet validated for a specific dataset or GPU.
 
+## D-Fire compatibility check
+
+With this repository available in Kaggle and the D-Fire input attached, run the focused check from the repository root:
+
+```bash
+python -m pip install -e . --no-deps
+python -m fire_smoke_detection.data.validate_dataset --config configs/dataset.yaml
+```
+
+The check reads all split image and label paths, allows empty label files for negative images, validates each YOLO row and declared split image count, and writes `/kaggle/working/dfire-validation-v1.json`. It does not alter dataset files or train a model. A successful report has `"valid": true`; failures list up to 50 issues and return a non-zero exit status. The runtime data YAML accepted by Ultralytics should still be used for actual model-loader checks.
+
 ## GitHub preparation
 
 The local repository is initialized. Set the GitHub remote after creating the intended repository:
@@ -49,6 +60,6 @@ git status
 
 The repository is connected to its GitHub remote. No GitHub credentials are stored in this repository. Project-owned code and documentation are licensed under MIT as stated in `LICENSE`; dataset, third-party, and model licenses remain separate.
 
-## Phase 1 validation
+## Validation status
 
-Phase 1 repository and environment checks are recorded in `docs/progress_log.md`. When implementation begins, add and run focused tests for the relevant data-processing functions.
+Phase 1 and 2 checks are recorded in `docs/progress_log.md`. Phase 3 requires running the annotation and loader checks in Kaggle; this cannot be completed from the local environment because the dataset is not downloaded here.

@@ -1,8 +1,10 @@
-# Locked against the installed Ultralytics 8.4.216 package asset/config list.
-# Screen every listed detection checkpoint. YOLOv6 has no packaged pretrained
-# checkpoint in this version and is explicitly a scratch-initialized run.
+# Locked to Ultralytics 8.4.251. All listed checkpoint names match that
+# version's local asset registry; Kaggle download access is not yet checked.
+# YOLOv6 has no packaged pretrained checkpoint and is scratch-only.
 dataset_id: D-Fire
-ultralytics_version: 8.4.216
+ultralytics_version: 8.4.251
+asset_names_verified_on_version: 8.4.251
+asset_list_verified_on_kaggle: false
 yolo:
   implementation: ultralytics
   model_checkpoints:
@@ -11,7 +13,7 @@ yolo:
     yolov6:
       model_config: v6/yolov6.yaml
       initialization: scratch
-      note: no packaged pretrained detection checkpoint in Ultralytics 8.4.216
+      note: no packaged pretrained detection checkpoint in Ultralytics 8.4.251
     yolov8: [yolov8n.pt, yolov8s.pt, yolov8m.pt, yolov8l.pt, yolov8x.pt]
     yolov9: [yolov9t.pt, yolov9s.pt, yolov9m.pt, yolov9c.pt, yolov9e.pt]
     yolov10: [yolov10n.pt, yolov10s.pt, yolov10m.pt, yolov10b.pt, yolov10l.pt, yolov10x.pt]

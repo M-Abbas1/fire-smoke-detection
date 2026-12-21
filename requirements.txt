@@ -3,4 +3,4 @@
 # before reproducible experiments; do not treat this file as a lock file.
 PyYAML
 Pillow
-ultralytics==8.4.216
+ultralytics==8.4.251
