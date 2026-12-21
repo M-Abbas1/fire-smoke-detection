@@ -27,6 +27,8 @@ htmlcov/
 
 # Data and generated model artifacts
 data/
+!src/fire_smoke_detection/data/
+!src/fire_smoke_detection/data/**
 datasets/
 *.pt
 *.pth
