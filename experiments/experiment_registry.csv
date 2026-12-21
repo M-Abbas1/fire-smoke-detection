@@ -1,0 +1,1 @@
+experiment_id,model,dataset_version,config_path,seed,python_version,pytorch_version,ultralytics_version,hardware,started_at,status,output_dir,best_checkpoint,notes

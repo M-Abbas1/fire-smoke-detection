@@ -1,0 +1,1 @@
+experiment_id,model,dataset_version,split,precision,recall,f1,map50,map50_95,ap_fire,ap_smoke,inference_ms,peak_gpu_memory_mb,notes

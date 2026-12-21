@@ -1,0 +1,14 @@
+# Evaluation protocol template. Final thresholds and dataset paths are pending.
+data: "<frozen-dataset-version-or-external-evaluation-config>"
+split: test
+imgsz: 640
+confidence_threshold: "<define-before-evaluation>"
+iou_threshold: "<define-before-evaluation>"
+metrics:
+  - precision
+  - recall
+  - f1
+  - map50
+  - map50_95
+  - class_specific_ap
+record_runtime_environment: true

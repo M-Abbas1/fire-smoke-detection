@@ -1,0 +1,24 @@
+# Candidate families listed in the master plan; verify availability and
+# compatibility before an experiment. This is not an assertion that each is
+# currently supported by the installed package.
+models:
+  - name: yolov8n
+    enabled: false
+  - name: yolov8s
+    enabled: false
+  - name: yolov10n
+    enabled: false
+  - name: yolov10s
+    enabled: false
+  - name: yolo11n
+    enabled: false
+  - name: yolo11s
+    enabled: false
+  - name: yolo12n
+    enabled: false
+  - name: yolo12s
+    enabled: false
+  - name: yolo26n
+    enabled: false
+  - name: yolo26s
+    enabled: false

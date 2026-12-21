@@ -1,0 +1,6 @@
+# Starter dependencies for the planned Python/PyTorch/Ultralytics workflow.
+# Validate versions against the selected Python, CUDA, and Kaggle environments
+# before reproducible experiments; do not treat this file as a lock file.
+PyYAML
+Pillow
+ultralytics

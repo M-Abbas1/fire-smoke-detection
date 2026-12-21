@@ -1,0 +1,1 @@
+model,dataset_version,seed_count,precision_mean,recall_mean,f1_mean,map50_mean,map50_95_mean,ap_fire_mean,ap_smoke_mean,inference_ms_mean,selection_notes

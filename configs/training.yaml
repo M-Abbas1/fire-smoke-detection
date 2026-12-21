@@ -1,0 +1,16 @@
+# Starter template; validate against the selected model and available hardware.
+task: detect
+data: "<path-from-dataset-configuration>"
+project: "<output-root>"
+imgsz: 640
+epochs: 100
+batch: 16
+patience: 20
+workers: 4
+optimizer: AdamW
+seed: 42
+deterministic: true
+amp: true
+save: true
+plots: true
+val: true

@@ -1,0 +1,13 @@
+# Template only. No dataset is present in Phase 1.
+# Set dataset_root to the dataset root for this environment. Kaggle data mounts
+# should be configured here, not hardcoded in Python modules.
+dataset_root: "<set-local-or-kaggle-dataset-root>"
+dataset_version: "<set-frozen-dataset-version>"
+dataset_yaml: "<path-to-yolo-dataset-yaml>"
+class_names:
+  0: fire
+  1: smoke
+
+# Populate after source and license investigation. Keep unknown values explicit.
+sources: []
+split_manifest: "<path-to-split-manifest>"
