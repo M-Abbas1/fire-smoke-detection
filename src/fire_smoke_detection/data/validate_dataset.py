@@ -41,6 +41,7 @@ def _read_label_file(
     num_classes: int,
     class_counts: Counter[int],
     add_issue: Any,
+    add_warning: Any,
 ) -> int:
     """Validate YOLO detection rows in one label file and return row count."""
     try:
@@ -93,8 +94,10 @@ def _read_label_file(
             or x_center + width / 2 > 1 + TOLERANCE
             or y_center + height / 2 > 1 + TOLERANCE
         ):
-            add_issue(f"{label_path}:{line_number}: box extends outside the image bounds")
-            continue
+            add_warning(
+                f"{label_path}:{line_number}: box edges extend outside the image; "
+                "normalized YOLO values are in range and Ultralytics accepts this row"
+            )
         class_counts[class_id] += 1
         valid_rows += 1
     return valid_rows
@@ -119,13 +122,21 @@ def validate_dataset(config_path: Path) -> dict[str, Any]:
         raise ValueError("Class IDs in 'class_names' must be contiguous from 0")
 
     issues: list[str] = []
+    warnings: list[str] = []
     total_issue_count = 0
+    total_warning_count = 0
 
     def add_issue(message: str) -> None:
         nonlocal total_issue_count
         total_issue_count += 1
         if len(issues) < MAX_ISSUES:
             issues.append(message)
+
+    def add_warning(message: str) -> None:
+        nonlocal total_warning_count
+        total_warning_count += 1
+        if len(warnings) < MAX_ISSUES:
+            warnings.append(message)
 
     expected_counts = config.get("yaml_declared_counts", {})
     split_reports: dict[str, Any] = {}
@@ -169,7 +180,9 @@ def validate_dataset(config_path: Path) -> dict[str, Any]:
             label_path = label_dir / relpath
             if label_path.stat().st_size == 0:
                 empty_labels += 1
-            box_rows += _read_label_file(label_path, len(class_names), class_counts, add_issue)
+            box_rows += _read_label_file(
+                label_path, len(class_names), class_counts, add_issue, add_warning
+            )
 
         declared_count = expected_counts.get(split_name)
         count_matches = declared_count is None or int(declared_count) == len(image_paths)
@@ -198,9 +211,12 @@ def validate_dataset(config_path: Path) -> dict[str, Any]:
         "dataset_root": str(root),
         "class_names": class_names,
         "valid": total_issue_count == 0,
-        "issue_count": total_issue_count,
+        "error_count": total_issue_count,
         "issues_truncated": total_issue_count > len(issues),
         "issues": issues,
+        "warning_count": total_warning_count,
+        "warnings_truncated": total_warning_count > len(warnings),
+        "warnings": warnings,
         "splits": split_reports,
     }
     report_path_value = config.get("validation_report_output")

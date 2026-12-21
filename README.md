@@ -47,7 +47,7 @@ python -m pip install -e . --no-deps
 python -m fire_smoke_detection.data.validate_dataset --config configs/dataset.yaml
 ```
 
-The check reads all split image and label paths, allows empty label files for negative images, validates each YOLO row and declared split image count, and writes `/kaggle/working/dfire-validation-v1.json`. It does not alter dataset files or train a model. A successful report has `"valid": true`; failures list up to 50 issues and return a non-zero exit status. The runtime data YAML accepted by Ultralytics should still be used for actual model-loader checks.
+The check reads all split image and label paths, allows empty label files for negative images, validates each YOLO row and declared split image count, and writes `/kaggle/working/dfire-validation-v1.json`. It does not alter dataset files or train a model. A report with `"valid": true` has no blocking annotation or pairing errors. Edge-crossing boxes whose normalized YOLO values are in range are reported as warnings because Ultralytics accepts them; they are preserved unchanged. Errors list up to 50 examples and return a non-zero exit status. The runtime data YAML accepted by Ultralytics should still be used for actual model-loader checks.
 
 ## GitHub preparation
 
