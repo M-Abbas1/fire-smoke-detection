@@ -40,14 +40,15 @@ Review the YAML files in `configs/` before using future scripts. Replace local p
 
 ## D-Fire compatibility check
 
-With this repository available in Kaggle and the D-Fire input attached, run the focused check from the repository root:
+With this repository available in Kaggle and the D-Fire input attached, prepare the derived training view and validate it from the repository root:
 
 ```bash
 python -m pip install -e . --no-deps
-python -m fire_smoke_detection.data.validate_dataset --config configs/dataset.yaml
+python -m fire_smoke_detection.data.prepare_dataset --config configs/dataset.yaml
+python -m fire_smoke_detection.data.validate_dataset --config /kaggle/working/dfire-v1-prepared/validation-config.yaml
 ```
 
-The check reads all split image and label paths, allows empty label files for negative images, validates each YOLO row and declared split image count, and writes `/kaggle/working/dfire-validation-v1.json`. It does not alter dataset files or train a model. A report with `"valid": true` has no blocking annotation or pairing errors. Edge-crossing boxes whose normalized YOLO values are in range are reported as warnings because Ultralytics accepts them; they are preserved unchanged. Errors list up to 50 examples and return a non-zero exit status. The runtime data YAML accepted by Ultralytics should still be used for actual model-loader checks.
+Preparation symlinks the mounted images into `/kaggle/working/dfire-v1-prepared`, writes derived labels and a standard Ultralytics `data.yaml`, and records every annotation change in `preparation-manifest.json`. It drops only zero-area annotation rows and clips positive boxes that exceed normalized width/height 1.0. It keeps every image, writes empty labels when needed, and leaves the mounted dataset unchanged. Validation checks all prepared image/label paths, class IDs, normalized boxes, and declared split image counts. It writes `validation-report.json`; edge-crossing boxes with normalized values in range remain warnings. Run YOLO and RT-DETR loader checks against the generated `data.yaml` before training.
 
 ## GitHub preparation
 

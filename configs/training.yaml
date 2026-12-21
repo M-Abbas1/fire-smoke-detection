@@ -1,6 +1,6 @@
 # Starter template; validate against the selected model and available hardware.
 task: detect
-data: /kaggle/working/fire-smoke-dataset.yaml
+data: /kaggle/working/dfire-v1-prepared/data.yaml
 project: "<output-root>"
 imgsz: 640
 epochs: 100

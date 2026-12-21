@@ -127,11 +127,11 @@ Do not start the next phase until the current phase's gate is met. Dataset archi
 Keep the repository focused on:
 
 - `configs/`: dataset path, model matrix, training, evaluation, and app settings.
-- `src/data/`: minimal D-Fire adapter/validation utilities only.
-- `src/training/`: model-specific training entry points and shared run recording.
-- `src/evaluation/`: common metrics and speed/resource benchmark.
-- `src/inference/`: selected-model video/webcam inference.
-- `src/notifications/`: Telegram and WhatsApp provider adapters, with credentials external to Git.
+- `src/fire_smoke_detection/data/`: minimal D-Fire preparation, adapter, and validation utilities.
+- `src/fire_smoke_detection/training/`: model-specific training entry points and shared run recording.
+- `src/fire_smoke_detection/evaluation/`: common metrics and speed/resource benchmark.
+- `src/fire_smoke_detection/inference/`: selected-model video/webcam inference.
+- `src/fire_smoke_detection/notifications/`: Telegram and WhatsApp provider adapters, with credentials external to Git.
 - `notebooks/`: focused benchmark and evaluation notebooks that call shared Python modules.
 - `experiments/`: run registry and result tables.
 - `deployment/`: final application entry point and setup documentation.
@@ -150,4 +150,4 @@ Remove the old dataset specification and annotation-guideline documents because 
 
 ## 10. Current status and immediate next work
 
-Phases 1 and 2 are complete. The Kaggle dataset slug, user-confirmed version 1, mounted path, declared split paths, and model matrix are recorded in configuration. The user confirmed all image/label split directories exist, sampled declared class IDs across train/val/test, and verified that Ultralytics accepts the generated runtime YAML. Kaggle reports Ultralytics 8.4.251 and a Tesla T4; all 46 configured checkpoint names match the local 8.4.251 asset registry and the YOLOv6 config exists. The source-rights caveat is documented; verify Kaggle's official terms before redistributing images or derived data. Phase 3 is active. No local dataset download or training has occurred.
+Phases 1 and 2 are complete. The Kaggle dataset slug, user-confirmed version 1, mounted path, declared split paths, and model matrix are recorded in configuration. The user confirmed all image/label split directories exist, sampled declared class IDs across train/val/test, and verified that Ultralytics accepts the generated runtime YAML. Kaggle reports Ultralytics 8.4.251 and a Tesla T4; all 46 configured checkpoint names match the local 8.4.251 asset registry and the YOLOv6 config exists. The source-rights caveat is documented; verify Kaggle's official terms before redistributing images or derived data. Phase 3 remains active because 26 annotation rows require deterministic handling and YOLO/RT-DETR loader compatibility remains to be checked on the prepared view. Phase 4 data-preparation work has started at the user's request; model training has not started. No local dataset download has occurred.
