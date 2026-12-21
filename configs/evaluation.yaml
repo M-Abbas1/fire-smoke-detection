@@ -1,5 +1,5 @@
-# Evaluation protocol template. Final thresholds and dataset paths are pending.
-data: "<frozen-dataset-version-or-external-evaluation-config>"
+# Evaluate only against the locked D-Fire dataset configuration.
+data: /kaggle/working/fire-smoke-dataset.yaml
 split: test
 imgsz: 640
 confidence_threshold: "<define-before-evaluation>"

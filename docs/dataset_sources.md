@@ -2,17 +2,23 @@
 
 ## Status
 
-No source has yet been verified or downloaded. The entries below are investigation targets copied from the project plan, not claims about current availability, contents, or license.
+D-Fire's public repository documentation was reviewed on 2026-12-21. The repository-linked Kaggle mirror is the selected benchmark input. No local dataset files were downloaded or inspected; the attached Kaggle version and label contents are not yet verified. Details below are repository-reported or user-supplied unless specifically identified otherwise.
 
 | Dataset ID | Planned role | Official source URL | License / terms | Access notes | Review status |
 | --- | --- | --- | --- | --- | --- |
-| D-Fire | Initial baseline candidate | Unknown; verify in Phase 2 | Unknown; verify in Phase 2 | Not investigated | Not reviewed |
-| FASDD | Diversity candidate | Unknown; verify in Phase 2 | Unknown; verify in Phase 2 | Not investigated | Not reviewed |
-| FireAndSmoke | Diversity candidate | Unknown; verify in Phase 2 | Unknown; verify in Phase 2 | Not investigated | Not reviewed |
-| FLAME | Aerial wildfire candidate | Unknown; verify in Phase 2 | Unknown; verify in Phase 2 | Not investigated | Not reviewed |
-| BoWFire | Difficult examples candidate | Unknown; verify in Phase 2 | Unknown; verify in Phase 2 | Not investigated | Not reviewed |
-| ForestFireSmoke | Forest scenario candidate | Unknown; verify in Phase 2 | Unknown; verify in Phase 2 | Not investigated | Not reviewed |
-| DBA-Fire | Additional candidate | Unknown; verify in Phase 2 | Unknown; verify in Phase 2 | Not investigated | Not reviewed |
-| MIVIA | Video research/evaluation candidate | Unknown; verify in Phase 2 | Unknown; verify in Phase 2 | Not investigated | Not reviewed |
+| D-Fire | Benchmark dataset | [Project repository](https://github.com/gaia-solutions-on-demand/DFireDataset) | Repository `LICENSE` applies CC0 to the collection, but README says third-party images remain subject to original providers' terms; individual image rights unresolved | Selected Kaggle mirror: [sayedgamal99/smoke-fire-detection-yolo](https://www.kaggle.com/datasets/sayedgamal99/smoke-fire-detection-yolo); mounted at the path recorded below | Repository documentation and user-provided `data.yaml` reviewed; see record below |
+
+## D-Fire source record
+
+- **Maintainer/source:** The repository identifies researchers from GAIA, solutions on demand as authors. The repository is the source of this record; exact dataset release/version and archive checksums are not yet recorded.
+- **Reported contents:** The README describes more than 21,000 images and normalized YOLO annotations. It reports 1,164 fire-only, 5,867 smoke-only, 4,658 both-class, and 9,838 neither-class images (these category counts sum to 21,527). It also reports 14,692 fire boxes and 11,865 smoke boxes.
+- **Count discrepancy:** The README separately reports source-prefix subtotals of 6,722 AoF, 9,442 WEB, and 1,054 PublicDataset images; these sum to 17,218. This does not match the category total of 21,527. Treat all counts as maintainer-reported and reconcile against a specific archive version before using them.
+- **Annotation format:** Repository README states YOLO format with coordinates normalized to `[0, 1]`. Class ID mapping and exact label rows have not yet been checked against files.
+- **Kaggle YAML declarations (user-provided):** Names are `['smoke', 'fire']`, declaring class 0 as smoke and class 1 as fire; `nc` is 2. It declares counts of 14,122 train, 3,099 validation, and 4,306 test. These counts sum to 21,527 but have not been independently counted. User-supplied non-empty label samples contained IDs 0 and 1 in train, ID 0 in validation (`AoF03796.txt`), and ID 0 in test (`AoF06978.txt`). This is consistent with IDs in the declared 0–1 range; the semantic mapping comes from `names` and has not been visually audited.
+- **Selected benchmark input:** Kaggle dataset `sayedgamal99/smoke-fire-detection-yolo`, linked by the project repository. The user supplied the mount `/kaggle/input/datasets/sayedgamal99/smoke-fire-detection-yolo`, containing `data/` and `data.yaml`. The YAML declares `data/train/images`, `data/val/images`, and `data/test/images`; the user confirmed all six image/label directories exist. Its `path` value is `/kaggle/working/D Fire Dataset`, which must be overridden by a generated runtime YAML. The attached Kaggle version is not yet recorded. No local dataset download is planned.
+- **Other access path:** The maintainer also lists OneDrive archives; they are not the selected input.
+- **License/rights:** The repository's `LICENSE` says the D-Fire collection is made available under CC0 1.0, while also stating the authors do not hold copyrights over the collected images. The README further warns that images under the `PublicDataset` prefix originate from HPWREN/FIgLib, FESB wildfire resources, and FireNet, and remain subject to their original providers' terms. Therefore, the collection-level CC0 statement does not establish that every underlying image is cleared for redistribution or every intended use. Review component-source terms and determine whether archive-level provenance can identify those images before inclusion.
+- **Citation requested by repository:** Pedro Vinícius Almeida Borges de Venâncio, Adriano Chaves Lisboa, and Adriano Vilela Barbosa, “An automatic fire detection system based on deep convolutional neural networks for low-power, resource-constrained devices,” *Neural Computing and Applications* (2022), [DOI/publisher page](https://link.springer.com/article/10.1007/s00521-022-07467-z). The publisher page confirms title, authors, and publication date of 30 June 2022.
+- **Open questions:** Which Kaggle dataset version is attached; whether its files preserve source-prefix provenance; whether source components have complete usage terms; whether the counts match this mirror; and whether the provided splits are source-disjoint.
 
 For each source, record the primary URL, access date, exact license/terms text or link, citation, original annotation specification, and any redistribution restrictions before download or use. Unknown metadata must remain explicitly unknown.

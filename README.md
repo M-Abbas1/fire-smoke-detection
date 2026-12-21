@@ -1,22 +1,25 @@
 # General-Purpose Fire and Smoke Detection
 
-Research project for building a quality-controlled fire and smoke detection dataset and comparing selected YOLO models. The project plan is in [`docs/project_plan.md`](docs/project_plan.md).
+Research project benchmarking trainable YOLO object-detection checkpoint variants and RT-DETR-L/X on D-Fire, then using the selected model in a real-time fire/smoke detection and alerting application. The project plan is in [`docs/project_plan.md`](docs/project_plan.md).
 
 ## Project status
 
-The repository is in Phase 1 (project initialization). Dataset collection, annotation processing, training, and evaluation have not started. Dataset facts and licenses will be recorded only after they are verified from their original sources.
+Phase 1 is complete. Phase 2 (D-Fire Kaggle input and model-roster review) is in progress. The dataset is intended as a read-only Kaggle input; no local copy or training run has been made. Dataset facts and license conditions are recorded with their source and verification status.
 
 ## Repository contents
 
 - `configs/`: local/Kaggle path, training, evaluation, and model templates.
-- `docs/`: project plan, dataset and annotation specifications, source records, experiment protocol, and progress log.
+- `docs/`: project plan, D-Fire source record, experiment protocol, and progress log.
 - `src/`: future reusable Python modules, organized by project task.
 - `notebooks/`: focused notebooks for later inspection and experiments.
 - `experiments/`: registries and result table templates; no results are recorded yet.
 - `reports/`: future figures, tables, and evaluation reports.
-- `deployment/`: reserved for the final inference application.
+- `deployment/`: final real-time application entry point and setup guide.
+- External-dataset evaluation is outside the current study scope.
 
 Images, annotations, checkpoints, and other large artifacts should remain outside GitHub. Use Kaggle Datasets for input data and `/kaggle/working/` for Kaggle outputs, as described in the project plan.
+
+Flare Guard is a reference for video/webcam inference and Telegram/WhatsApp alerting. Its README describes a separate Roboflow dataset, so its reported metrics are not directly comparable to our D-Fire benchmark.
 
 ## Local setup
 
