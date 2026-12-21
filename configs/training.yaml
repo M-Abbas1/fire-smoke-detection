@@ -1,6 +1,6 @@
 # Starter template; validate against the selected model and available hardware.
 task: detect
-data: /kaggle/working/dfire-v1-prepared/data.yaml
+data: /kaggle/working/dfire-v1-prepared-v2/data.yaml
 project: "<output-root>"
 imgsz: 640
 epochs: 100

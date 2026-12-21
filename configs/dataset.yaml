@@ -13,7 +13,7 @@ dataset_yaml: data.yaml
 declared_yaml_path: "/kaggle/working/D Fire Dataset"
 effective_yaml_output: /kaggle/working/fire-smoke-dataset.yaml
 validation_report_output: /kaggle/working/dfire-validation-v1.json
-prepared_dataset_root: /kaggle/working/dfire-v1-prepared
+prepared_dataset_root: /kaggle/working/dfire-v1-prepared-v2
 splits:
   train: data/train/images
   validation: data/val/images

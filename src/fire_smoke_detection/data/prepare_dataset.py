@@ -172,8 +172,15 @@ def prepare_dataset(config_path: Path, output_root: Path | None = None) -> dict[
             )
 
         output_images = output_root / str(relative_images)
-        output_images.parent.mkdir(parents=True, exist_ok=True)
-        output_images.symlink_to(source_images.resolve(), target_is_directory=True)
+        output_images.mkdir(parents=True, exist_ok=True)
+        for image_path in image_paths:
+            relative_image = image_path.relative_to(source_images)
+            output_image = output_images / relative_image
+            output_image.parent.mkdir(parents=True, exist_ok=True)
+            # Keep the containing directory writable and under /kaggle/working.
+            # Ultralytics derives label/cache paths from each image path; a
+            # directory symlink resolves those paths back into read-only input.
+            output_image.symlink_to(image_path.resolve())
         output_labels = output_images.parent / "labels"
         split_changes: list[dict[str, Any]] = []
         split_rows_before = 0
@@ -228,7 +235,7 @@ def prepare_dataset(config_path: Path, output_root: Path | None = None) -> dict[
     manifest = {
         "dataset_id": config.get("dataset_id", "D-Fire"),
         "source_dataset_version": config.get("dataset_version"),
-        "prepared_view_id": "D-Fire-v1-prepared-annotations-v1",
+        "prepared_view_id": "D-Fire-v1-prepared-annotations-v2",
         "source_root": str(source_root),
         "prepared_root": str(output_root),
         "source_data_modified": False,

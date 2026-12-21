@@ -54,6 +54,31 @@ def verify_loader_parity(
     box_rows = 0
     empty_labels = 0
     class_counts = {int(class_id): 0 for class_id in data["names"]}
+    prepared_root = Path(data["path"]).resolve()
+    expected_image_dir = Path(data[split])
+    split_under_prepared_root = expected_image_dir.is_relative_to(prepared_root)
+    if not split_under_prepared_root:
+        issues.append(
+            f"Configured {split} path is outside the prepared root: {expected_image_dir}"
+        )
+    expected_image_count = sum(
+        path.is_file() and path.suffix.lower() in {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
+        for path in expected_image_dir.rglob("*")
+    )
+    if len(yolo_dataset.labels) != expected_image_count:
+        issues.append(
+            f"YOLO loaded {len(yolo_dataset.labels)} of {expected_image_count} image-label pairs"
+        )
+    if len(rtdetr_dataset.labels) != expected_image_count:
+        issues.append(
+            f"RT-DETR loaded {len(rtdetr_dataset.labels)} of {expected_image_count} image-label pairs"
+        )
+    for label in yolo_dataset.labels + rtdetr_dataset.labels:
+        if not Path(label["im_file"]).is_relative_to(prepared_root):
+            issues.append(
+                f"Loader resolved an image outside the prepared root: {label['im_file']}"
+            )
+            break
     if len(yolo_dataset.labels) != len(rtdetr_dataset.labels):
         issues.append(
             f"Dataset lengths differ: YOLO={len(yolo_dataset.labels)}, "
@@ -87,10 +112,17 @@ def verify_loader_parity(
 
     report: dict[str, Any] = {
         "data_yaml": str(data_yaml.resolve()),
+        "prepared_root": str(prepared_root),
         "split": split,
         "imgsz": imgsz,
         "yolo_images": len(yolo_dataset.labels),
         "rtdetr_images": len(rtdetr_dataset.labels),
+        "expected_images": expected_image_count,
+        "split_under_prepared_root": split_under_prepared_root,
+        "images_under_prepared_root": all(
+            Path(label["im_file"]).is_relative_to(prepared_root)
+            for label in yolo_dataset.labels + rtdetr_dataset.labels
+        ),
         "box_rows": box_rows,
         "empty_labels": empty_labels,
         "box_rows_by_class": {
@@ -112,14 +144,14 @@ def main() -> int:
     """Run the YOLO/RT-DETR label-parity check from the command line."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--data", type=Path, default=Path("/kaggle/working/dfire-v1-prepared/data.yaml")
+        "--data", type=Path, default=Path("/kaggle/working/dfire-v1-prepared-v2/data.yaml")
     )
     parser.add_argument("--split", choices=("train", "val", "test"), default="val")
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("/kaggle/working/dfire-v1-prepared/loader-parity-report.json"),
+        default=Path("/kaggle/working/dfire-v1-prepared-v2/loader-parity-report.json"),
     )
     args = parser.parse_args()
     try:

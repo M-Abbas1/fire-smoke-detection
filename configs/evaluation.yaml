@@ -1,5 +1,5 @@
 # Evaluate only against the locked D-Fire dataset configuration.
-data: /kaggle/working/dfire-v1-prepared/data.yaml
+data: /kaggle/working/dfire-v1-prepared-v2/data.yaml
 split: test
 imgsz: 640
 confidence_threshold: "<define-before-evaluation>"
