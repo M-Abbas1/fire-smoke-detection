@@ -46,9 +46,12 @@ With this repository available in Kaggle and the D-Fire input attached, prepare 
 python -m pip install -e . --no-deps
 python -m fire_smoke_detection.data.prepare_dataset --config configs/dataset.yaml
 python -m fire_smoke_detection.data.validate_dataset --config /kaggle/working/dfire-v1-prepared/validation-config.yaml
+python -m fire_smoke_detection.data.verify_loader_parity --data /kaggle/working/dfire-v1-prepared/data.yaml --split val
 ```
 
 Preparation symlinks the mounted images into `/kaggle/working/dfire-v1-prepared`, writes derived labels and a standard Ultralytics `data.yaml`, and records every annotation change in `preparation-manifest.json`. It drops only zero-area annotation rows and clips positive boxes that exceed normalized width/height 1.0. It keeps every image, writes empty labels when needed, and leaves the mounted dataset unchanged. Validation checks all prepared image/label paths, class IDs, normalized boxes, and declared split image counts. It writes `validation-report.json`; edge-crossing boxes with normalized values in range remain warnings. Run YOLO and RT-DETR loader checks against the generated `data.yaml` before training.
+
+The parity command builds Ultralytics' YOLO and RT-DETR validation datasets from the same YAML and compares the image order, classes, and boxes on the selected split. It writes `loader-parity-report.json` and does not download weights or train.
 
 ## GitHub preparation
 
