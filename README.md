@@ -48,4 +48,4 @@ The repository is connected to its GitHub remote. No GitHub credentials are stor
 
 ## Phase 1 validation
 
-Phase 1 repository checks are recorded in `docs/progress_log.md`. The local Python environment still needs to be installed and checked before executable project work begins. When implementation begins, add and run focused tests for the relevant data-processing functions.
+Phase 1 repository and environment checks are recorded in `docs/progress_log.md`. When implementation begins, add and run focused tests for the relevant data-processing functions.
