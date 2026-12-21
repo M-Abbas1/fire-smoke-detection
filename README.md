@@ -4,7 +4,7 @@ Research project benchmarking trainable YOLO object-detection checkpoint variant
 
 ## Project status
 
-Phases 1 and 2 are complete. Phase 3 (benchmark data compatibility) is in progress. D-Fire Kaggle version 1 is the read-only input; no local dataset copy or training run has been made. Dataset facts and license conditions are recorded with their source and verification status.
+Phases 1–3 are complete. Phase 4 (model experiments) is in progress. D-Fire Kaggle version 1 remains the read-only source; training uses the validated prepared view under `/kaggle/working/`. Dataset facts and license conditions are recorded with their source and verification status.
 
 ## Repository contents
 
@@ -52,6 +52,16 @@ python -m fire_smoke_detection.data.verify_loader_parity --data /kaggle/working/
 Preparation creates per-image symlinks under `/kaggle/working/dfire-v1-prepared-v2` so Ultralytics keeps image, label, and cache paths on writable storage. It writes derived labels and a standard Ultralytics `data.yaml`, and records every annotation change in `preparation-manifest.json`. It drops only zero-area annotation rows and clips positive boxes that exceed normalized width/height 1.0. It keeps every image and empty label file and leaves the mounted dataset unchanged. Validation checks all prepared image/label paths, class IDs, normalized boxes, and declared split image counts. It writes `validation-report.json`; edge-crossing boxes with normalized values in range remain warnings. Run YOLO and RT-DETR loader checks against the generated `data.yaml` before training.
 
 The parity command builds Ultralytics' YOLO and RT-DETR validation datasets from the same YAML and compares the image order, classes, and boxes on the selected split. It writes `loader-parity-report.json` and does not download weights or train.
+
+## Phase 4: run one model
+
+After the prepared dataset and loader parity checks pass, run one configured model per Kaggle command. For example:
+
+```bash
+python -m fire_smoke_detection.training.train_model --model yolov8n
+```
+
+The model ID can be a configured checkpoint stem such as `yolov8n`, `yolo11s`, or `rtdetr-l`; use `yolov6` for the scratch-initialized YOLOv6 config. Each run requires CUDA, creates a unique directory under `/kaggle/working/fire-smoke-experiments/runs/`, and records status, environment, metrics, and the best checkpoint in the working-directory registry. Optional `--batch` or `--epochs` overrides are recorded with the run.
 
 ## GitHub preparation
 

@@ -1,7 +1,8 @@
 # Starter template; validate against the selected model and available hardware.
 task: detect
 data: /kaggle/working/dfire-v1-prepared-v2/data.yaml
-project: "<output-root>"
+project: /kaggle/working/fire-smoke-experiments/runs
+registry_path: /kaggle/working/fire-smoke-experiments/experiment_registry.csv
 imgsz: 640
 epochs: 100
 batch: 16
@@ -11,6 +12,7 @@ optimizer: AdamW
 seed: 42
 deterministic: true
 amp: true
+require_cuda: true
 save: true
 plots: true
 val: true
