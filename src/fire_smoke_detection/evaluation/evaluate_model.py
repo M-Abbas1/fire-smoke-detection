@@ -72,7 +72,7 @@ def evaluate_checkpoint(
     try:
         device_index = torch.cuda.current_device()
         gpu = torch.cuda.get_device_properties(device_index)
-    except RuntimeError as exc:
+    except (RuntimeError, ValueError) as exc:
         raise RuntimeError(
             "CUDA is reported available, but PyTorch could not initialize the current device "
             f"(device_count={torch.cuda.device_count()}): {exc}"
@@ -169,7 +169,7 @@ def main() -> int:
             2,
             f"Evaluation failed: {exc}\nFull traceback:\n{traceback.format_exc()}",
         )
-    except (FileNotFoundError, FileExistsError, ValueError) as exc:
+    except (FileNotFoundError, FileExistsError) as exc:
         parser.exit(2, f"Evaluation could not start: {exc}\n")
     print(json.dumps(report, indent=2, default=float))
     return 0
