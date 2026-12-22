@@ -1,9 +1,12 @@
 # Evaluate only against the locked D-Fire dataset configuration.
 data: /kaggle/working/dfire-v1-prepared-v2/data.yaml
-split: test
+split: val
 imgsz: 640
-confidence_threshold: "<define-before-evaluation>"
-iou_threshold: "<define-before-evaluation>"
+batch: 16
+workers: 4
+confidence_threshold: 0.001
+iou_threshold: 0.7
+plots: false
 metrics:
   - precision
   - recall

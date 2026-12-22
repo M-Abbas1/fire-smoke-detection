@@ -1,1 +1,2 @@
-experiment_id,model,dataset_version,split,precision,recall,f1,map50,map50_95,ap_fire,ap_smoke,inference_ms,peak_gpu_memory_mb,notes
+experiment_id,model,dataset_version,split,precision,recall,f1,map50,map50_95,ap_fire,ap_smoke,inference_ms,peak_gpu_memory_mib,notes
+dfire-v1-yolov8n-seed42-20261221T182812Z,yolov8n,D-Fire-v1-prepared-v2,validation,0.760897,0.670361,0.712766,0.743233,0.433174,,,,1878.9,"final validation of best.pt; class AP and inference latency pending; test not evaluated"

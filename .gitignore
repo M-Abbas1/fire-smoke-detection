@@ -36,6 +36,7 @@ datasets/
 *.engine
 *.weights
 runs/
+fire-smoke-experiments/
 wandb/
 mlruns/
 

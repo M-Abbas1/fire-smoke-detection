@@ -20,6 +20,7 @@ No experiments have been run. This protocol covers the configured read-only Kagg
 - Every model uses the same source images, split membership, and underlying bounding boxes. Any input conversion must be deterministic, validated, and recorded.
 - Keep model-specific training changes explicit. Apply common budgets where feasible and report any deviations.
 - Run `python -m fire_smoke_detection.training.train_model --model <configured-model-id>` once per matrix entry. The runner requires CUDA, enforces the pinned Ultralytics version, and writes a unique run directory and registry record. Any `--batch`/`--epochs` override must be recorded and justified.
+- Evaluate the trained best checkpoint on `val` with `python -m fire_smoke_detection.evaluation.evaluate_model --model <configured-model-id> --checkpoint <best.pt>`. The evaluator is validation-only and records per-class P/R/AP, overall metrics, per-image inference speed, environment, and GPU memory. Keep the test split untouched until model selection is complete.
 - Screen each candidate with a predeclared seed. Repeat shortlisted candidates with at least three seeds when compute allows; preserve all runs and report the screening policy.
 - Keep test data untouched through model selection. Evaluate the shortlist on the test split only after the selection rule is fixed.
 

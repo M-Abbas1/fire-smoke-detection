@@ -63,6 +63,16 @@ python -m fire_smoke_detection.training.train_model --model yolov8n
 
 The model ID can be a configured checkpoint stem such as `yolov8n`, `yolo11s`, or `rtdetr-l`; use `yolov6` for the scratch-initialized YOLOv6 config. Each run requires CUDA, creates a unique directory under `/kaggle/working/fire-smoke-experiments/runs/`, and records status, environment, metrics, and the best checkpoint in the working-directory registry. Optional `--batch` or `--epochs` overrides are recorded with the run.
 
+Evaluate a trained checkpoint on validation only to get per-class metrics and inference timing:
+
+```bash
+python -m fire_smoke_detection.evaluation.evaluate_model \
+  --model yolov8n \
+  --checkpoint /kaggle/working/fire-smoke-experiments/runs/dfire-v1-yolov8n-seed42-20261221T182812Z/weights/best.pt
+```
+
+The evaluator rejects any split other than validation and writes a detailed JSON report beside the run artifacts. Do not use validation results as final test results.
+
 ## GitHub preparation
 
 The local repository is initialized. Set the GitHub remote after creating the intended repository:
