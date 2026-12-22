@@ -6,6 +6,7 @@ import argparse
 import json
 import platform
 import re
+import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -68,6 +69,14 @@ def evaluate_checkpoint(
         raise ValueError("This evaluator is validation-only; set split: val")
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA is required for the benchmark evaluation")
+    try:
+        device_index = torch.cuda.current_device()
+        gpu = torch.cuda.get_device_properties(device_index)
+    except RuntimeError as exc:
+        raise RuntimeError(
+            "CUDA is reported available, but PyTorch could not initialize the current device "
+            f"(device_count={torch.cuda.device_count()}): {exc}"
+        ) from exc
     checkpoint = checkpoint.expanduser().resolve()
     if not checkpoint.is_file():
         raise FileNotFoundError(f"Trained checkpoint not found: {checkpoint}")
@@ -89,7 +98,7 @@ def evaluate_checkpoint(
         raise FileExistsError(f"Refusing to overwrite existing Ultralytics output: {validation_run}")
 
     model = RTDETR(str(checkpoint)) if family == "rtdetr" else YOLO(str(checkpoint))
-    torch.cuda.reset_peak_memory_stats(0)
+    torch.cuda.reset_peak_memory_stats(device_index)
     metrics = model.val(
         data=str(data_yaml),
         split="val",
@@ -102,12 +111,11 @@ def evaluate_checkpoint(
         project=str(validation_project),
         name=f"{stem}-val",
         exist_ok=False,
-        device=0,
+        device=str(device_index),
         verbose=False,
     )
-    torch.cuda.synchronize()
+    torch.cuda.synchronize(device_index)
     per_class = metrics.summary(decimals=6)
-    gpu = torch.cuda.get_device_properties(0)
     report = {
         "model": model_id,
         "checkpoint": str(checkpoint),
@@ -123,7 +131,7 @@ def evaluate_checkpoint(
         "cuda_version": torch.version.cuda,
         "gpu": gpu.name,
         "gpu_memory_gib": gpu.total_memory / 1024**3,
-        "peak_gpu_memory_mib": torch.cuda.max_memory_allocated(0) / 1024**2,
+        "peak_gpu_memory_mib": torch.cuda.max_memory_allocated(device_index) / 1024**2,
         "checkpoint_size_bytes": checkpoint.stat().st_size,
         "metrics": metrics.results_dict,
         "per_class_metrics": per_class,
@@ -156,7 +164,12 @@ def main() -> int:
             args.dataset_config,
             args.output,
         )
-    except (FileNotFoundError, FileExistsError, ValueError, RuntimeError) as exc:
+    except RuntimeError as exc:
+        parser.exit(
+            2,
+            f"Evaluation failed: {exc}\nFull traceback:\n{traceback.format_exc()}",
+        )
+    except (FileNotFoundError, FileExistsError, ValueError) as exc:
         parser.exit(2, f"Evaluation could not start: {exc}\n")
     print(json.dumps(report, indent=2, default=float))
     return 0
