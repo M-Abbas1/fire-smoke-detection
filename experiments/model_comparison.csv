@@ -1,2 +1,2 @@
 model,dataset_version,seed_count,precision_mean,recall_mean,f1_mean,map50_mean,map50_95_mean,ap_fire_mean,ap_smoke_mean,inference_ms_mean,selection_notes
-yolov8n,D-Fire-v1-prepared-v2,1,0.760897,0.670361,0.712766,0.743233,0.433174,,,,"single-seed validation baseline; per-class AP, inference speed, and repeat seeds pending; test untouched"
+yolov8n,D-Fire-v1-prepared-v2,1,0.762835,0.670076,0.713453,0.744686,0.433497,0.686247,0.803124,2.512752,"single-seed validation baseline; AP fields are per-class mAP50; inference_ms is model inference only; repeat seeds pending; test untouched"
