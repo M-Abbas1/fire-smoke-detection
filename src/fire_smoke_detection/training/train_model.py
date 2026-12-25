@@ -95,6 +95,22 @@ def _upsert_registry(registry_path: Path, row: dict[str, Any]) -> None:
     temp_path.replace(registry_path)
 
 
+def _find_registry_row(registry_path: Path, experiment_id: str) -> dict[str, str] | None:
+    """Return an existing experiment row, validating the registry schema."""
+    if not registry_path.is_file():
+        return None
+    with registry_path.open("r", encoding="utf-8", newline="") as file:
+        reader = csv.DictReader(file)
+        if reader.fieldnames and reader.fieldnames != REGISTRY_FIELDS:
+            raise ValueError(
+                f"Registry columns in {registry_path} do not match the expected schema"
+            )
+        return next(
+            (row for row in reader if row.get("experiment_id") == experiment_id),
+            None,
+        )
+
+
 def _serializable_metrics(metrics: Any) -> dict[str, Any]:
     """Convert Ultralytics metrics into JSON-safe scalar values."""
     if hasattr(metrics, "results_dict"):
@@ -119,8 +135,9 @@ def run_experiment(
     dataset_config_path: Path,
     batch_override: int | None = None,
     epochs_override: int | None = None,
+    resume_checkpoint: Path | None = None,
 ) -> dict[str, Any]:
-    """Train one configured model and record its environment and outputs."""
+    """Train a fresh model or resume an interrupted run from its last.pt."""
     training = _read_yaml(training_config_path)
     models = _read_yaml(models_config_path)
     dataset = _read_yaml(dataset_config_path)
@@ -157,60 +174,122 @@ def run_experiment(
     epochs = int(epochs_override if epochs_override is not None else training.get("epochs", 100))
     if batch <= 0 or epochs <= 0:
         raise ValueError("batch and epochs must be positive")
+    if resume_checkpoint is not None and (
+        batch_override is not None or epochs_override is not None
+    ):
+        raise ValueError(
+            "Do not pass --batch or --epochs when resuming; saved run settings are restored"
+        )
 
-    run_name = re.sub(r"[^A-Za-z0-9_.-]+", "-", model_id).strip("-")
-    started = datetime.now(timezone.utc)
-    experiment_id = f"dfire-v1-{run_name}-seed{seed}-{started.strftime('%Y%m%dT%H%M%SZ')}"
     project = Path(training["project"]).expanduser()
-    output_dir = project / experiment_id
-    if output_dir.exists():
-        raise FileExistsError(f"Experiment output already exists; refusing to overwrite: {output_dir}")
     registry_path = Path(
         training.get("registry_path", project.parent / "experiment_registry.csv")
     ).expanduser()
     hardware = f"{device_name} ({gpu_memory_gib:.2f} GiB)"
-    registry_row = {
-        "experiment_id": experiment_id,
-        "model": model_id,
-        "dataset_version": f"{dataset.get('dataset_id', 'D-Fire')}-v{dataset.get('dataset_version')} prepared-v2",
-        "config_path": str(training_config_path),
-        "seed": seed,
-        "python_version": platform.python_version(),
-        "pytorch_version": torch.__version__,
-        "ultralytics_version": ultralytics.__version__,
-        "hardware": hardware,
-        "started_at": started.isoformat(),
-        "status": "running",
-        "output_dir": str(output_dir),
-        "best_checkpoint": "",
-        "notes": f"checkpoint={checkpoint}; batch={batch}; epochs={epochs}",
-    }
+    original_notes = ""
+    if resume_checkpoint is not None:
+        resume_checkpoint = resume_checkpoint.expanduser().resolve()
+        if not resume_checkpoint.is_file():
+            raise FileNotFoundError(f"Resume checkpoint not found: {resume_checkpoint}")
+        if (
+            resume_checkpoint.name.lower() != "last.pt"
+            or resume_checkpoint.parent.name != "weights"
+        ):
+            raise ValueError(
+                "Resume from the interrupted run's weights/last.pt checkpoint; "
+                "best.pt is for evaluation or inference"
+            )
+        output_dir = resume_checkpoint.parent.parent
+        experiment_id = output_dir.name
+        existing_row = _find_registry_row(registry_path, experiment_id)
+        completed_metadata = output_dir / "run_metadata.json"
+        if completed_metadata.is_file() or (
+            existing_row and existing_row.get("status") == "completed"
+        ):
+            raise ValueError(
+                f"Experiment '{experiment_id}' is already completed; start a new experiment instead"
+            )
+        if existing_row and existing_row.get("model") != model_id:
+            raise ValueError(
+                f"Resume checkpoint belongs to model '{existing_row.get('model')}', "
+                f"not requested model '{model_id}'"
+            )
+        registry_row = existing_row or {
+            "experiment_id": experiment_id,
+            "model": model_id,
+            "dataset_version": (
+                f"{dataset.get('dataset_id', 'D-Fire')}-v{dataset.get('dataset_version')} prepared-v2"
+            ),
+            "config_path": str(training_config_path),
+            "seed": str(seed),
+            "python_version": platform.python_version(),
+            "pytorch_version": torch.__version__,
+            "ultralytics_version": ultralytics.__version__,
+            "hardware": hardware,
+            "started_at": datetime.now(timezone.utc).isoformat(),
+            "status": "running",
+            "output_dir": str(output_dir),
+            "best_checkpoint": str(output_dir / "weights" / "best.pt"),
+            "notes": "registry row reconstructed while resuming an interrupted run",
+        }
+        original_notes = registry_row.get("notes", "")
+        registry_row["status"] = "running"
+        registry_row["notes"] = f"{original_notes}; resuming from {resume_checkpoint}"
+    else:
+        run_name = re.sub(r"[^A-Za-z0-9_.-]+", "-", model_id).strip("-")
+        started = datetime.now(timezone.utc)
+        experiment_id = f"dfire-v1-{run_name}-seed{seed}-{started.strftime('%Y%m%dT%H%M%SZ')}"
+        output_dir = project / experiment_id
+        if output_dir.exists():
+            raise FileExistsError(
+                f"Experiment output already exists; refusing to overwrite: {output_dir}"
+            )
+        registry_row = {
+            "experiment_id": experiment_id,
+            "model": model_id,
+            "dataset_version": f"{dataset.get('dataset_id', 'D-Fire')}-v{dataset.get('dataset_version')} prepared-v2",
+            "config_path": str(training_config_path),
+            "seed": seed,
+            "python_version": platform.python_version(),
+            "pytorch_version": torch.__version__,
+            "ultralytics_version": ultralytics.__version__,
+            "hardware": hardware,
+            "started_at": started.isoformat(),
+            "status": "running",
+            "output_dir": str(output_dir),
+            "best_checkpoint": "",
+            "notes": f"checkpoint={checkpoint}; batch={batch}; epochs={epochs}",
+        }
     _upsert_registry(registry_path, registry_row)
 
-    train_args = {
-        "data": str(data_yaml),
-        "project": str(project),
-        "name": experiment_id,
-        "exist_ok": False,
-        "imgsz": int(training.get("imgsz", 640)),
-        "epochs": epochs,
-        "batch": batch,
-        "patience": int(training.get("patience", 20)),
-        "workers": int(training.get("workers", 4)),
-        "optimizer": str(training.get("optimizer", "AdamW")),
-        "seed": seed,
-        "deterministic": bool(training.get("deterministic", True)),
-        "amp": bool(training.get("amp", True)),
-        "save": bool(training.get("save", True)),
-        "plots": bool(training.get("plots", True)),
-        "val": bool(training.get("val", True)),
-        "device": 0 if torch.cuda.is_available() else "cpu",
-    }
+    if resume_checkpoint is not None:
+        train_args = {"resume": True, "data": str(data_yaml)}
+    else:
+        train_args = {
+            "data": str(data_yaml),
+            "project": str(project),
+            "name": experiment_id,
+            "exist_ok": False,
+            "imgsz": int(training.get("imgsz", 640)),
+            "epochs": epochs,
+            "batch": batch,
+            "patience": int(training.get("patience", 20)),
+            "workers": int(training.get("workers", 4)),
+            "optimizer": str(training.get("optimizer", "AdamW")),
+            "seed": seed,
+            "deterministic": bool(training.get("deterministic", True)),
+            "amp": bool(training.get("amp", True)),
+            "save": bool(training.get("save", True)),
+            "plots": bool(training.get("plots", True)),
+            "val": bool(training.get("val", True)),
+            "device": 0 if torch.cuda.is_available() else "cpu",
+        }
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats(0)
     start_time = time.perf_counter()
     try:
-        model = YOLO(checkpoint) if family == "yolo" else RTDETR(checkpoint)
+        model_path = str(resume_checkpoint) if resume_checkpoint is not None else checkpoint
+        model = YOLO(model_path) if family == "yolo" else RTDETR(model_path)
         model.train(**train_args)
         if torch.cuda.is_available():
             torch.cuda.synchronize()
@@ -221,13 +300,23 @@ def run_experiment(
         peak_memory_mib = (
             torch.cuda.max_memory_allocated(0) / 1024**2 if torch.cuda.is_available() else 0.0
         )
+        completion_note = (
+            f"resume_duration_seconds={duration_seconds:.2f}; "
+            f"resume_peak_gpu_memory_mib={peak_memory_mib:.1f}"
+            if resume_checkpoint is not None
+            else f"duration_seconds={duration_seconds:.2f}; "
+            f"peak_gpu_memory_mib={peak_memory_mib:.1f}; batch={batch}; epochs={epochs}"
+        )
+        if resume_checkpoint is not None:
+            completion_note = f"resumed_from={resume_checkpoint}; {completion_note}"
         registry_row.update(
             {
                 "status": "completed",
                 "best_checkpoint": best_checkpoint,
                 "notes": (
-                    f"duration_seconds={duration_seconds:.2f}; "
-                    f"peak_gpu_memory_mib={peak_memory_mib:.1f}; batch={batch}; epochs={epochs}"
+                    f"{original_notes}; {completion_note}"
+                    if resume_checkpoint
+                    else completion_note
                 ),
             }
         )
@@ -243,6 +332,7 @@ def run_experiment(
             "metrics": metrics,
             "duration_seconds": duration_seconds,
             "peak_gpu_memory_mib": peak_memory_mib,
+            "resumed_from_checkpoint": str(resume_checkpoint) if resume_checkpoint else None,
         }
         (output_dir / "run_metadata.json").write_text(
             json.dumps(run_metadata, indent=2), encoding="utf-8"
@@ -251,7 +341,12 @@ def run_experiment(
         return run_metadata
     except Exception as exc:
         registry_row["status"] = "failed"
-        registry_row["notes"] = f"{type(exc).__name__}: {exc}; batch={batch}; epochs={epochs}"
+        failure_note = f"{type(exc).__name__}: {exc}"
+        registry_row["notes"] = (
+            f"{original_notes}; resume failed from {resume_checkpoint}; {failure_note}"
+            if resume_checkpoint
+            else f"{failure_note}; batch={batch}; epochs={epochs}"
+        )
         _upsert_registry(registry_path, registry_row)
         raise
 
@@ -265,6 +360,12 @@ def main() -> int:
     parser.add_argument("--dataset-config", type=Path, default=Path("configs/dataset.yaml"))
     parser.add_argument("--batch", type=int, default=None, help="Optional recorded batch-size override")
     parser.add_argument("--epochs", type=int, default=None, help="Optional recorded epoch override")
+    parser.add_argument(
+        "--resume",
+        type=Path,
+        default=None,
+        help="Resume an interrupted experiment from its weights/last.pt checkpoint",
+    )
     args = parser.parse_args()
     try:
         result = run_experiment(
@@ -274,6 +375,7 @@ def main() -> int:
             args.dataset_config,
             args.batch,
             args.epochs,
+            args.resume,
         )
     except (FileNotFoundError, FileExistsError, ValueError, RuntimeError) as exc:
         parser.exit(2, f"Training could not start: {exc}\n")

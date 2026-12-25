@@ -3,4 +3,5 @@
 # before reproducible experiments; do not treat this file as a lock file.
 PyYAML
 Pillow
+opencv-python
 ultralytics==8.4.251

@@ -63,6 +63,16 @@ python -m fire_smoke_detection.training.train_model --model yolov8n
 
 The model ID can be a configured checkpoint stem such as `yolov8n`, `yolo11s`, or `rtdetr-l`; use `yolov6` for the scratch-initialized YOLOv6 config. Each run requires CUDA, creates a unique directory under `/kaggle/working/fire-smoke-experiments/runs/`, and records status, environment, metrics, and the best checkpoint in the working-directory registry. Optional `--batch` or `--epochs` overrides are recorded with the run.
 
+If Kaggle interrupts a run, resume it from that run's `weights/last.pt`:
+
+```bash
+python -m fire_smoke_detection.training.train_model \
+  --model yolo26n \
+  --resume /kaggle/working/fire-smoke-experiments/runs/<run-id>/weights/last.pt
+```
+
+Resume the same experiment in the same working directory, or restore the complete run folder and registry first. The runner uses the saved training settings and optimizer state and continues toward the original epoch target. Resume requires `last.pt`; do not pass `--batch` or `--epochs`. Use `best.pt` for evaluation and inference.
+
 Evaluate a trained checkpoint on validation only to get per-class metrics and inference timing:
 
 ```bash
@@ -72,6 +82,41 @@ python -m fire_smoke_detection.evaluation.evaluate_model \
 ```
 
 The evaluator rejects any split other than validation and writes a detailed JSON report beside the run artifacts. Do not use validation results as final test results.
+
+## Local video and webcam application
+
+The first application stage runs a trained YOLO or RT-DETR checkpoint on a webcam or video file and displays annotated frames. Configure `configs/application.yaml`, or pass the checkpoint and source directly. Install the project after pulling the application files with `python -m pip install -e .`.
+
+Webcam on the default camera:
+
+```powershell
+python -m fire_smoke_detection.inference.run_app --checkpoint "fire-smoke-experiments/runs/<run-id>/weights/best.pt" --source 0
+```
+
+Video file:
+
+```powershell
+python -m fire_smoke_detection.inference.run_app --checkpoint "fire-smoke-experiments/runs/<run-id>/weights/best.pt" --source "D:/Videos/fire-test.mp4"
+```
+
+For an RT-DETR checkpoint, add `--model-family rtdetr`. The preview exits when Q or Escape is pressed.
+
+### Telegram alerts
+
+Telegram notifications are disabled by default. To enable them:
+
+1. Create a bot with Telegram's `@BotFather` and store its token in the `TELEGRAM_BOT_TOKEN` environment variable. Keep the token out of YAML and Git.
+2. Open the bot chat from the recipient account and press **Start**. Telegram bots cannot initiate a private conversation.
+3. Set `TELEGRAM_CHAT_ID`. To look up the ID after setting the token, run this in PowerShell:
+
+   ```powershell
+   $updates = Invoke-RestMethod -Uri "https://api.telegram.org/bot$($env:TELEGRAM_BOT_TOKEN)/getUpdates"
+   $updates.result | ForEach-Object { $_.message.chat.id }
+   ```
+
+4. Set `alerts.telegram.enabled: true` in `configs/application.yaml`. The app sends an annotated JPEG and alert text when a detection meets `alerts.confidence_threshold`; `alerts.cooldown_seconds` limits repeat alerts per source and class. Sending uses a bounded background queue and retries temporary network/server errors so Telegram delays do not stop video inference.
+
+The recipient must start the bot before alerts can be delivered. Test with a non-emergency clip and verify the chat ID before relying on notifications. Telegram delivery depends on internet access and is not a guaranteed emergency-response channel.
 
 ## GitHub preparation
 
